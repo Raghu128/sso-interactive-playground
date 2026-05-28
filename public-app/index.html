@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Client Portal - SSO Demo</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-dark: #090a0f;
+      --bg-card: rgba(20, 22, 36, 0.4);
+      --border-card: rgba(255, 255, 255, 0.06);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      
+      /* Theme color will be injected via JS */
+      --theme-color: #6366f1;
+      --theme-glow: rgba(99, 102, 241, 0.25);
+      --theme-gradient: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+      
+      --font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-family);
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(at 0% 0%, var(--theme-glow) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(255, 255, 255, 0.02) 0px, transparent 50%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Navbar */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 8%;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--theme-gradient);
+      box-shadow: 0 4px 10px var(--theme-glow);
+    }
+
+    .brand-logo svg {
+      width: 20px;
+      height: 20px;
+      fill: white;
+    }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      padding: 8px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.15);
+      transform: translateY(-1px);
+    }
+
+    /* Hero Section */
+    .hero {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 40px 24px;
+      text-align: center;
+    }
+
+    .hero-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-card);
+      border-radius: 28px;
+      padding: 60px 40px;
+      max-width: 600px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::before {
+      content: '';
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      background: var(--theme-glow);
+      border-radius: 50%;
+      filter: blur(100px);
+      top: -150px;
+      left: -150px;
+      z-index: -1;
+      opacity: 0.6;
+    }
+
+    .app-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 6px 14px;
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .app-status-indicator {
+      width: 6px;
+      height: 6px;
+      background-color: #6b7280;
+      border-radius: 50%;
+    }
+
+    .hero-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 42px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -1px;
+      margin-bottom: 16px;
+    }
+
+    .hero-title span {
+      background: var(--theme-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-description {
+      color: var(--text-muted);
+      font-size: 16px;
+      line-height: 1.6;
+      margin-bottom: 36px;
+      max-width: 480px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .btn-login-sso {
+      background: var(--theme-gradient);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 16px 32px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 6px 20px var(--theme-glow);
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-login-sso:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px var(--theme-glow);
+      filter: brightness(1.1);
+    }
+
+    .btn-login-sso:active {
+      transform: translateY(0);
+    }
+
+    /* Footer Info */
+    .footer {
+      padding: 24px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.04);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <div class="brand">
+      <div class="brand-logo" id="brandLogo">
+        <!-- Logo SVG injected dynamically -->
+      </div>
+      <span id="brandName">Client Application</span>
+    </div>
+    <a href="/dashboard" class="nav-btn">Sign In</a>
+  </nav>
+
+  <!-- Hero Content -->
+  <main class="hero">
+    <div class="hero-card">
+      <div class="app-status">
+        <div class="app-status-indicator"></div>
+        <span>Session Status: Unauthenticated</span>
+      </div>
+      
+      <h1 class="hero-title">Welcome to <br><span id="appTitle">Client Portal</span></h1>
+      <p class="hero-description" id="appDesc">
+        Secure and independent services. Fully integrated with corporate SSO credentials.
+      </p>
+
+      <a href="/dashboard" class="btn-login-sso">
+        <span>Log in with SSO</span>
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 01-3-3h7a3 3 0 013 3v1"/>
+        </svg>
+      </a>
+    </div>
+  </main>
+
+  <footer class="footer" id="footerText">
+    SSO Client Gateway • Port 400x
+  </footer>
+
+  <script>
+    // Detect whether we are running on App A (Port 4001) or App B (Port 4002)
+    const port = window.location.port;
+    const isAppA = port === '4001';
+    
+    // UI elements to update dynamically
+    const root = document.documentElement;
+    const brandName = document.getElementById('brandName');
+    const appTitle = document.getElementById('appTitle');
+    const appDesc = document.getElementById('appDesc');
+    const brandLogo = document.getElementById('brandLogo');
+    const footerText = document.getElementById('footerText');
+    const pageTitle = document.querySelector('title');
+
+    // SVGs for Logos
+    const logoAppA = `
+      <svg viewBox="0 0 24 24">
+        <path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4M12,18A6,6 0 0,1 6,12C6,10.14 7.28,8.58 9,8.14V10.23C8.39,10.62 8,11.3 8,12A4,4 0 0,0 12,16A4,4 0 0,0 16,12C16,11.3 15.61,10.62 15,10.23V8.14C16.72,8.58 18,10.14 18,12A6,6 0 0,1 12,18Z"/>
+      </svg>
+    `;
+
+    const logoAppB = `
+      <svg viewBox="0 0 24 24">
+        <path d="M12,3L1,9L12,15L21,9L12,3M19,14.25V16.25C19,16.25 15,19.25 12,19.25C9,19.25 5,16.25 5,16.25V14.25L12,18L19,14.25M12,21A1,1 0 0,0 12,21Z"/>
+      </svg>
+    `;
+
+    // Apply configuration based on the running Port
+    if (isAppA) {
+      // Purple Theme for App A
+      root.style.setProperty('--theme-color', '#6366f1');
+      root.style.setProperty('--theme-glow', 'rgba(99, 102, 241, 0.25)');
+      root.style.setProperty('--theme-gradient', 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)');
+      
+      pageTitle.innerText = "App A - Client Portal";
+      brandName.innerText = "App A: Client Portal";
+      appTitle.innerText = "App A Portal";
+      appDesc.innerText = "Welcome to the central project planning & messaging workspace. Manage your projects, boards, and collaborate secure under SSO protection.";
+      brandLogo.innerHTML = logoAppA;
+      footerText.innerText = "Client Portal App A • Running locally on Port 4001";
+    } else {
+      // Pink/Rose Theme for App B
+      root.style.setProperty('--theme-color', '#ec4899');
+      root.style.setProperty('--theme-glow', 'rgba(236, 72, 153, 0.25)');
+      root.style.setProperty('--theme-gradient', 'linear-gradient(135deg, #ec4899 0%, #db2777 100%)');
+      
+      pageTitle.innerText = "App B - HR Analytics";
+      brandName.innerText = "App B: HR Analytics";
+      appTitle.innerText = "App B Analytics";
+      appDesc.innerText = "Access your workforce intelligence, HR directory, salary statements, and career progression tracking instantly via centralized Single Sign-On.";
+      brandLogo.innerHTML = logoAppB;
+      footerText.innerText = "HR & Analytics App B • Running locally on Port 4002";
+    }
+  </script>
+
+</body>
+</html>

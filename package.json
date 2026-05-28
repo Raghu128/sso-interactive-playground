@@ -1,0 +1,20 @@
+{
+  "name": "sso-interactive-playground",
+  "version": "1.0.0",
+  "description": "Interactive Single Sign-On (SSO) playground and multi-server simulator",
+  "main": "launcher.js",
+  "scripts": {
+    "start": "node launcher.js"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.6",
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "author": "Antigravity",
+  "license": "MIT"
+}

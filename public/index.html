@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SSO Interactive Playground & Console</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <div class="brand">
+      <div class="brand-logo">
+        <svg viewBox="0 0 24 24">
+          <path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4M12,18A6,6 0 0,1 6,12C6,10.14 7.28,8.58 9,8.14V10.23C8.39,10.62 8,11.3 8,12A4,4 0 0,0 12,16A4,4 0 0,0 16,12C16,11.3 15.61,10.62 15,10.23V8.14C16.72,8.58 18,10.14 18,12A6,6 0 0,1 12,18Z"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-title">SSO Gateway</span>
+        <span class="brand-subtitle">Interactive Developer Sandbox</span>
+      </div>
+    </div>
+
+    <!-- Active Server Links -->
+    <div class="server-shortcuts">
+      <div class="server-badge idp">
+        <span class="server-badge-dot"></span>
+        <a href="http://localhost:4000" target="_blank">IdP (Auth Center) :4000</a>
+      </div>
+      <div class="server-badge app-a">
+        <span class="server-badge-dot"></span>
+        <a href="http://localhost:4001" target="_blank">Client App A :4001</a>
+      </div>
+      <div class="server-badge app-b">
+        <span class="server-badge-dot"></span>
+        <a href="http://localhost:4002" target="_blank">Client App B :4002</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sidebar & Main Panel Layout -->
+  <div class="main-layout">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <ul class="nav-links">
+        <li class="nav-item active" onclick="switchTab('simulator')">
+          <svg viewBox="0 0 24 24">
+            <path d="M19,3H5C3.89,3 3,3.89 3,5V19C3,20.1 3.89,21 5,21H19C20.1,21 21,20.1 21,19V5C21,3.89 20.1,3 19,3M19,19H5V5H19V19M7,10H9V17H7V10M11,7H13V17H11V7M15,13H17V17H15V13Z"/>
+          </svg>
+          <span>SSO Simulator</span>
+        </li>
+        <li class="nav-item" onclick="switchTab('logs')">
+          <svg viewBox="0 0 24 24">
+            <path d="M14,10H3V12H14V10M14,6H3V8H14V6M3,16H10V14H3V16M21.5,9.5L20.4,8.4C20.2,8.2 19.9,8.2 19.7,8.4L15,13.1V16H17.9L22.6,11.3C22.8,11.1 22.8,10.8 22.6,10.6L21.5,9.5M17.1,15H16V13.9L19.2,10.7L20.3,11.8L17.1,15Z"/>
+          </svg>
+          <span>Live Server Logs</span>
+        </li>
+        <li class="nav-item" onclick="switchTab('decoder')">
+          <svg viewBox="0 0 24 24">
+            <path d="M12.65,10C11.83,7.67 9.61,6 7,6A6,6 0 0,0 1,12A6,6 0 0,0 7,18C9.61,18 11.83,16.33 12.65,14H17V18H21V14H23V10H12.65M7,14A2,2 0 0,1 5,12A2,2 0 0,1 7,10A2,2 0 0,1 9,12A2,2 0 0,1 7,14Z"/>
+          </svg>
+          <span>JWT Token Decoder</span>
+        </li>
+        <li class="nav-item" onclick="switchTab('concepts')">
+          <svg viewBox="0 0 24 24">
+            <path d="M18.5,2H5.5C4.12,2 3,3.12 3,4.5V19.5C3,20.88 4.12,22 5.5,22H18.5C19.88,22 21,20.88 21,19.5V4.5C21,3.12 19.88,2 18.5,2M19,19.5A0.5,0.5 0 0,1 18.5,20H5.5A0.5,0.5 0 0,1 5,19.5V4.5A0.5,0.5 0 0,1 5.5,4H18.5A0.5,0.5 0 0,1 19,4.5V19.5M7,6H17V8H7V6M7,10H17V12H7V10M7,14H13V16H7V14Z"/>
+          </svg>
+          <span>SSO Core Concepts</span>
+        </li>
+      </ul>
+      
+      <div class="sidebar-footer">
+        <p>Antigravity SSO Gateway</p>
+        <p style="font-size:10px; color:var(--text-muted);">Port 3000 console</p>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="content-container">
+      
+      <!-- TAB 1: SSO SIMULATOR -->
+      <section id="tab-simulator" class="tab-panel active">
+        <div class="panel-header">
+          <h2>Interactive SSO Flow Simulator</h2>
+          <p>Trace how a user logs into Client App A, establishes a central session, and achieves password-less instant sign-on in Client App B.</p>
+        </div>
+
+        <!-- Simulation Grid Layout -->
+        <div class="sim-grid">
+          
+          <!-- Column 1: Simulator Visual Area -->
+          <div class="sim-visual-column">
+            
+            <!-- Controller Controls -->
+            <div class="sim-controls">
+              <button id="btn-sim-prev" class="btn-sim-control" onclick="prevSimStep()" disabled>
+                <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M15.41,16.58L10.83,12L15.41,7.41L14,6L8,12L14,18L15.41,16.58Z"/></svg>
+                <span>Back</span>
+              </button>
+              
+              <div class="sim-step-badge">
+                Step <span id="sim-step-num">1</span> of 10: <span id="sim-step-title">Initial Load</span>
+              </div>
+              
+              <button id="btn-sim-next" class="btn-sim-control primary" onclick="nextSimStep()">
+                <span>Next</span>
+                <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"/></svg>
+              </button>
+              
+              <button class="btn-sim-control reset" onclick="resetSim()">
+                <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z"/></svg>
+              </button>
+            </div>
+
+            <!-- Visual Flow Board -->
+            <div class="sim-board">
+              
+              <!-- Actor Nodes -->
+              <div class="actor-row">
+                
+                <!-- Browser -->
+                <div class="actor-node" id="node-browser">
+                  <div class="actor-icon browser">
+                    <svg viewBox="0 0 24 24"><path d="M12,2C17.5,2 22,6.5 22,12C22,17.5 17.5,22 12,22C6.5,22 2,17.5 2,12C2,6.5 6.5,2 12,2M12,4C9.1,4 6.7,5.5 5.3,7.8L9.3,14.7C9.7,15.5 10.8,16.1 11.7,16.1H18.9C19.6,14.9 20,13.5 20,12C20,7.6 16.4,4 12,4M12,10A2,2 0 0,0 10,12A2,2 0 0,0 12,14A2,2 0 0,0 14,12A2,2 0 0,0 12,10M17.2,12.5C17.2,11 16.5,9.7 15.3,9H7.6L5.3,13C6.3,16.5 9.4,19 13.2,18.8C15.6,18.6 17.2,16.5 17.2,14.1V12.5Z"/></svg>
+                  </div>
+                  <div class="actor-label">Browser (User)</div>
+                  <div class="node-status" id="status-browser">Active</div>
+                </div>
+
+                <!-- App A -->
+                <div class="actor-node" id="node-appa">
+                  <div class="actor-icon appa">
+                    <svg viewBox="0 0 24 24"><path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4M12,18A6,6 0 0,1 6,12C6,10.14 7.28,8.58 9,8.14V10.23C8.39,10.62 8,11.3 8,12A4,4 0 0,0 12,16A4,4 0 0,0 16,12C16,11.3 15.61,10.62 15,10.23V8.14C16.72,8.58 18,10.14 18,12A6,6 0 0,1 12,18Z"/></svg>
+                  </div>
+                  <div class="actor-label">App A (:4001)</div>
+                  <div class="node-status" id="status-appa">Idle</div>
+                </div>
+
+                <!-- IdP -->
+                <div class="actor-node" id="node-idp">
+                  <div class="actor-icon idp">
+                    <svg viewBox="0 0 24 24"><path d="M12,17C10.89,17 10,16.1 10,15C10,13.9 10.89,13 12,13C13.11,13 14,13.9 14,15C14,16.1 13.11,17 12,17M18,20V10H6V20H18M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V10A2,2 0 0,1 6,8H9V6A3,3 0 0,1 12,3A3,3 0 0,1 15,6V8H18M12,5A1,1 0 0,0 11,6V8H13V6A1,1 0 0,0 12,5Z"/></svg>
+                  </div>
+                  <div class="actor-label">Identity Provider (:4000)</div>
+                  <div class="node-status" id="status-idp">Idle</div>
+                </div>
+
+                <!-- App B -->
+                <div class="actor-node" id="node-appb">
+                  <div class="actor-icon appb">
+                    <svg viewBox="0 0 24 24"><path d="M12,3L1,9L12,15L21,9L12,3M19,14.25V16.25C19,16.25 15,19.25 12,19.25C9,19.25 5,16.25 5,16.25V14.25L12,18L19,14.25M12,21A1,1 0 0,0 12,21Z"/></svg>
+                  </div>
+                  <div class="actor-label">App B (:4002)</div>
+                  <div class="node-status" id="status-appb">Idle</div>
+                </div>
+
+              </div>
+
+              <!-- Message Lines Area -->
+              <div class="arrow-container" id="arrow-container">
+                <!-- SVG overlays for paths and active pulses -->
+                <svg width="100%" height="100%" id="sim-svg-overlay">
+                  <defs>
+                    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6366f1" />
+                    </marker>
+                    <marker id="arrow-sec" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ec4899" />
+                    </marker>
+                    <marker id="arrow-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4b5563" />
+                    </marker>
+                  </defs>
+                  <!-- Paths are injected by JS based on coordinates -->
+                  <path id="flow-path-front" d="" stroke="#4b5563" stroke-width="2" stroke-dasharray="6,6" fill="none" style="display:none;"/>
+                  <path id="flow-path-back" d="" stroke="#4b5563" stroke-width="2.5" fill="none" style="display:none;"/>
+                  <circle id="flow-pulse" r="6" fill="#6366f1" style="display:none;"/>
+                </svg>
+              </div>
+
+              <!-- Simulator Virtual Browser View -->
+              <div class="browser-sandbox-frame">
+                <div class="browser-header">
+                  <div class="browser-dots">
+                    <span class="dot red"></span>
+                    <span class="dot yellow"></span>
+                    <span class="dot green"></span>
+                  </div>
+                  <div class="browser-address">
+                    <svg width="12" height="12" fill="currentColor" viewBox="0 0 24 24"><path d="M12,17A2,2 0 0,0 14,15C14,13.89 13.1,13 12,13A2,2 0 0,0 10,15A2,2 0 0,0 12,17M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V10C4,8.89 4.9,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z"/></svg>
+                    <span id="virtual-url">https://app-a.com/</span>
+                  </div>
+                </div>
+                
+                <div class="browser-body" id="virtual-browser-body">
+                  <!-- Simulated screen contents injected by JS -->
+                  <div class="sim-screen" id="screen-content">
+                    Loading simulation...
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Column 2: Cookie Inspector & Flow Logs -->
+          <div class="sim-sidebar-column">
+            
+            <!-- Step Explainer card -->
+            <div class="sim-panel card">
+              <div class="sim-panel-title">Protocol Details</div>
+              <div class="sim-step-explanation" id="sim-explanation">
+                Loading step information...
+              </div>
+            </div>
+
+            <!-- Cookie & Storage Inspector -->
+            <div class="sim-panel card">
+              <div class="sim-panel-title">Browser Cookie Jar</div>
+              
+              <div class="cookie-domain-section">
+                <div class="cookie-domain">Identity Provider (localhost:4000)</div>
+                <div class="cookie-list" id="cookies-idp">
+                  <div class="cookie-placeholder">No cookies set</div>
+                </div>
+              </div>
+
+              <div class="cookie-domain-section">
+                <div class="cookie-domain">Client App A (localhost:4001)</div>
+                <div class="cookie-list" id="cookies-appa">
+                  <div class="cookie-placeholder">No cookies set</div>
+                </div>
+              </div>
+
+              <div class="cookie-domain-section">
+                <div class="cookie-domain">Client App B (localhost:4002)</div>
+                <div class="cookie-list" id="cookies-appb">
+                  <div class="cookie-placeholder">No cookies set</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+      <!-- TAB 2: LIVE SERVER LOGS -->
+      <section id="tab-logs" class="tab-panel">
+        <div class="panel-header">
+          <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+            <div>
+              <h2>Live OIDC Flow Logs</h2>
+              <p>Aggregated console stream showing requests, redirects, and token verifications from the active server processes.</p>
+            </div>
+            <div class="log-actions">
+              <button class="btn-log-action" onclick="clearLogs()">Clear Console</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="console-box">
+          <div class="console-header">
+            <div class="console-tab active">Standard Stream</div>
+            <div class="console-status"><span class="pulse-dot"></span> Live</div>
+          </div>
+          <div class="console-body" id="log-console">
+            <div class="log-line system">-- SSO Log Aggregator initialized. Waiting for local servers to send OIDC traffic... --</div>
+            <!-- Logs injected dynamically here -->
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: JWT DECODER -->
+      <section id="tab-decoder" class="tab-panel">
+        <div class="panel-header">
+          <h2>Interactive JWT ID Token Decoder</h2>
+          <p>Paste any ID Token (JWT) issued during your SSO login here to see it decoded and parsed in real time.</p>
+        </div>
+
+        <div class="decoder-layout">
+          
+          <div class="decoder-input-panel">
+            <div class="field-label">Paste Encoded Token (JWT String)</div>
+            <textarea id="decoder-input-jwt" placeholder="eyJhbGciOiJSUzI1NiIsImtpZCI6InNzby1rZXktMSJ9..."></textarea>
+            <div class="decoder-helpers">
+              <button class="btn-decoder-action" onclick="loadDemoToken()">Load Sample SSO Token</button>
+            </div>
+          </div>
+
+          <div class="decoder-output-panel">
+            <div class="jwt-parts-container">
+              
+              <!-- Header -->
+              <div class="jwt-part">
+                <div class="jwt-part-header jwt-header-part">
+                  <span>Part 1: Header (Algorithm & Metadata)</span>
+                </div>
+                <div class="jwt-part-body">
+                  <pre id="decoder-header">{}</pre>
+                </div>
+              </div>
+
+              <!-- Payload -->
+              <div class="jwt-part">
+                <div class="jwt-part-header jwt-payload-part">
+                  <span>Part 2: Payload (User Profile Claims)</span>
+                </div>
+                <div class="jwt-part-body">
+                  <pre id="decoder-payload">{}</pre>
+                </div>
+              </div>
+
+              <!-- Signature status -->
+              <div class="jwt-part">
+                <div class="jwt-part-header jwt-signature-part">
+                  <span>Part 3: Cryptographic Signature</span>
+                </div>
+                <div class="jwt-part-body">
+                  <div class="jwt-sig-val" id="decoder-signature">Signature bytes...</div>
+                  <div class="decoder-sig-info" id="decoder-sig-info">
+                    Base64Url encoded signature verification block.
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- TAB 4: SSO CORE CONCEPTS -->
+      <section id="tab-concepts" class="tab-panel">
+        <div class="panel-header">
+          <h2>Understanding Single Sign-On</h2>
+          <p>A reference guide on OIDC, Cookie scopes, and architectural security properties.</p>
+        </div>
+
+        <div class="concepts-hub">
+          
+          <div class="concept-card">
+            <h3>1. Front-Channel vs Back-Channel</h3>
+            <p>
+              OIDC makes a clear distinction between the **Front-Channel** (communications occurring in the user's browser, vulnerable to inspection) and the **Back-Channel** (direct, secure server-to-server calls hidden from the browser).
+            </p>
+            <ul>
+              <li><strong>Front-Channel</strong>: Redirecting the user to the login form, returning the <em>Authorization Code</em>. If an attacker intercepts the code, they still need the Client Secret to exploit it.</li>
+              <li><strong>Back-Channel</strong>: App A backend POSTs to IdP <code>/token</code> with the <em>Client Secret</em> and the code. Since this call does not involve the browser, it is highly secure and prevents token theft.</li>
+            </ul>
+          </div>
+
+          <div class="concept-card">
+            <h3>2. Cookie Scopes and Domain Restrictions</h3>
+            <p>
+              Why can't App A just read the IdP's cookies directly?
+            </p>
+            <p>
+              Browsers implement the <strong>Same-Origin Policy (SOP)</strong>. A cookie set by <code>identity-provider.com</code> is only sent to <code>identity-provider.com</code>. 
+              When the browser redirects to the IdP, the browser attaches the central <code>sso_session_id</code> cookie. 
+              The client apps (App A and App B) never see this cookie, preserving security. They only receive the tokens generated at the end of the flow.
+            </p>
+          </div>
+
+          <div class="concept-card">
+            <h3>3. Single Logout (SLO)</h3>
+            <p>
+              Logging out of an SSO environment requires clearing two types of sessions:
+            </p>
+            <ol>
+              <li><strong>Local Session</strong>: Clears the cookie on the Client App (e.g. <code>app_a_session</code>).</li>
+              <li><strong>Central Session</strong>: Clears the cookie on the Identity Provider (<code>sso_session_id</code>).</li>
+            </ol>
+            <p>
+              In our demo, clicking "Logout" on App A redirects the browser to the central IdP <code>/logout</code> endpoint, ensuring that if the user visits App B later, they are also logged out central-wide.
+            </p>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- Javascript -->
+  <script src="app.js"></script>
+</body>
+</html>

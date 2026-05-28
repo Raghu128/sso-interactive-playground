@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - SSO Demo</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-dark: #08090e;
+      --bg-card: rgba(20, 22, 38, 0.4);
+      --border-card: rgba(255, 255, 255, 0.06);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      
+      /* Theme color will be injected via JS */
+      --theme-color: #6366f1;
+      --theme-glow: rgba(99, 102, 241, 0.25);
+      --theme-gradient: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+      
+      --font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-family);
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(at 0% 0%, var(--theme-glow) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(255, 255, 255, 0.01) 0px, transparent 50%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Navbar */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 6%;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--theme-gradient);
+      box-shadow: 0 4px 10px var(--theme-glow);
+    }
+
+    .brand-logo svg {
+      width: 20px;
+      height: 20px;
+      fill: white;
+    }
+
+    .nav-user {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-avatar-mini {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--theme-color);
+    }
+
+    .nav-btn-logout {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn-logout:hover {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: rgba(239, 68, 68, 0.3);
+      transform: translateY(-1px);
+    }
+
+    /* Dashboard Layout */
+    .dashboard-container {
+      flex: 1;
+      max-width: 1200px;
+      width: 100%;
+      margin: 40px auto;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: 1fr 1.8fr;
+      gap: 32px;
+    }
+
+    @media (max-width: 900px) {
+      .dashboard-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-card);
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+      height: fit-content;
+    }
+
+    /* Profile Panel */
+    .profile-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+    }
+
+    .user-avatar-large {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      border: 3px solid var(--theme-color);
+      box-shadow: 0 0 20px var(--theme-glow);
+      margin-bottom: 20px;
+    }
+
+    .user-name {
+      font-family: 'Outfit', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .user-email {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    .badge-sso-verified {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      padding: 6px 14px;
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 24px;
+    }
+
+    .badge-sso-verified svg {
+      width: 14px;
+      height: 14px;
+      fill: currentColor;
+    }
+
+    .user-details-grid {
+      width: 100%;
+      text-align: left;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+    }
+
+    .detail-label {
+      color: var(--text-muted);
+    }
+
+    .detail-value {
+      font-weight: 500;
+    }
+
+    /* Action buttons on profile card */
+    .cross-app-banner {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 16px;
+      padding: 20px;
+      margin-top: 24px;
+      text-align: center;
+    }
+
+    .cross-app-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .cross-app-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }
+
+    .btn-cross-app {
+      background: var(--theme-gradient);
+      color: white;
+      text-decoration: none;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 12px var(--theme-glow);
+    }
+
+    .btn-cross-app:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px var(--theme-glow);
+      filter: brightness(1.1);
+    }
+
+    /* Token Visualizer Panel */
+    .panel-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      padding-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .panel-subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    /* JWT Token Display */
+    .jwt-raw-box {
+      background: #0f111a;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 16px;
+      position: relative;
+      margin-bottom: 24px;
+    }
+
+    .jwt-raw-text {
+      font-family: 'Fira Code', monospace;
+      font-size: 12px;
+      word-break: break-all;
+      color: var(--text-muted);
+      line-height: 1.5;
+      max-height: 100px;
+      overflow-y: auto;
+    }
+
+    .btn-copy {
+      position: absolute;
+      right: 12px;
+      top: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: white;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-copy:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Token Breakdown */
+    .jwt-parts-container {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .jwt-part {
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .jwt-part-header {
+      padding: 10px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .jwt-header-part {
+      background: rgba(239, 68, 68, 0.1);
+      color: #f87171;
+      border-bottom: 1px solid rgba(239, 68, 68, 0.15);
+    }
+
+    .jwt-payload-part {
+      background: rgba(99, 102, 241, 0.1);
+      color: #818cf8;
+      border-bottom: 1px solid rgba(99, 102, 241, 0.15);
+    }
+
+    .jwt-signature-part {
+      background: rgba(20, 184, 166, 0.1);
+      color: #2dd4bf;
+      border-bottom: 1px solid rgba(20, 184, 166, 0.15);
+    }
+
+    .jwt-part-body {
+      padding: 16px;
+      background: #0f111a;
+    }
+
+    .jwt-part-body pre {
+      font-family: 'Fira Code', monospace;
+      font-size: 13px;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .jwt-sig-val {
+      font-family: 'Fira Code', monospace;
+      font-size: 12px;
+      color: var(--text-muted);
+      word-break: break-all;
+    }
+
+    /* Copy Feedback Alert */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: rgba(16, 185, 129, 0.95);
+      color: white;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-weight: 500;
+      font-size: 14px;
+      box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+      z-index: 1000;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Links at bottom */
+    .links-footer {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 10px;
+      margin-bottom: 30px;
+    }
+
+    .footer-link {
+      color: var(--text-muted);
+      font-size: 13px;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .footer-link:hover {
+      color: var(--theme-color);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast">Token copied to clipboard!</div>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <div class="brand">
+      <div class="brand-logo" id="brandLogo">
+        <!-- Injected -->
+      </div>
+      <span id="brandName">Client App</span>
+    </div>
+    
+    <div class="nav-user">
+      <img id="navAvatar" src="data:," alt="User Avatar" class="user-avatar-mini" style="display: none;">
+      <a href="/logout" class="nav-btn-logout">Sign Out</a>
+    </div>
+  </nav>
+
+  <!-- Main Dashboard Container -->
+  <main class="dashboard-container">
+    
+    <!-- Left Column: User Profile -->
+    <section class="panel profile-card">
+      <img id="profileAvatar" src="data:," alt="User Avatar" class="user-avatar-large">
+      <h2 class="user-name" id="profileName">Loading User...</h2>
+      <p class="user-email" id="profileEmail">...</p>
+      
+      <div class="badge-sso-verified">
+        <svg viewBox="0 0 24 24">
+          <path d="M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4M11,16.5L7.5,13L8.91,11.59L11,13.67L15.09,9.59L16.5,11L11,16.5Z"/>
+        </svg>
+        <span>SSO Authenticated</span>
+      </div>
+
+      <div class="user-details-grid">
+        <div class="detail-row">
+          <span class="detail-label">Subject ID (sub)</span>
+          <span class="detail-value" id="profileSub">...</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Role</span>
+          <span class="detail-value" id="profileRole">...</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Department</span>
+          <span class="detail-value" id="profileDept">...</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Issuer (iss)</span>
+          <span class="detail-value" id="profileIss">...</span>
+        </div>
+      </div>
+
+      <!-- SSO Cross-App Sandbox Switcher -->
+      <div class="cross-app-banner">
+        <h3 class="cross-app-title">SSO Magic Sandbox</h3>
+        <p class="cross-app-desc" id="crossAppDesc">
+          Try visiting the other client application. Since your SSO session is active at the Auth Provider, you'll be logged in automatically!
+        </p>
+        <a href="" id="crossAppLink" target="_blank" class="btn-cross-app">
+          <span id="crossAppBtnText">Visit App X</span>
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+          </svg>
+        </a>
+      </div>
+    </section>
+
+    <!-- Right Column: JWT Token Inspector -->
+    <section class="panel">
+      <div class="panel-title">
+        <span>OIDC JWT Token Inspector</span>
+        <span style="font-size: 11px; background: rgba(99,102,241,0.1); border: 1px solid rgba(99,102,241,0.2); padding: 4px 10px; border-radius: 8px; color: #818cf8; font-weight: 500;">
+          RS256 Alg
+        </span>
+      </div>
+      <p class="panel-subtitle">
+        Below is the actual JSON Web Token (JWT) issued by the central Identity Provider (`http://localhost:4000`) and exchanged by this client app. Hover or inspect the color-coded segments.
+      </p>
+
+      <!-- Raw Token Box -->
+      <div class="jwt-raw-box">
+        <button class="btn-copy" onclick="copyToken()">
+          <svg width="12" height="12" fill="none" stroke="currentColor" stroke-dasharray="0" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/>
+          </svg>
+          <span>Copy Raw JWT</span>
+        </button>
+        <div class="jwt-raw-text" id="rawJwt">Loading JWT...</div>
+      </div>
+
+      <!-- Color-coded breakdown -->
+      <div class="jwt-parts-container">
+        
+        <!-- Header -->
+        <div class="jwt-part">
+          <div class="jwt-part-header jwt-header-part">
+            <span>Part 1: Header (Metadata)</span>
+            <span style="font-size:10px;">Base64Url Decoded</span>
+          </div>
+          <div class="jwt-part-body">
+            <pre id="jwtHeader">...</pre>
+          </div>
+        </div>
+
+        <!-- Payload -->
+        <div class="jwt-part">
+          <div class="jwt-part-header jwt-payload-part">
+            <span>Part 2: Payload (Claims)</span>
+            <span style="font-size:10px;">Base64Url Decoded</span>
+          </div>
+          <div class="jwt-part-body">
+            <pre id="jwtPayload">...</pre>
+          </div>
+        </div>
+
+        <!-- Signature -->
+        <div class="jwt-part">
+          <div class="jwt-part-header jwt-signature-part">
+            <span>Part 3: Signature</span>
+            <span style="font-size:10px;">Cryptographic RSA verification</span>
+          </div>
+          <div class="jwt-part-body">
+            <div class="jwt-sig-val" id="jwtSignature">...</div>
+            <div style="margin-top: 12px; font-size: 12px; color: #2dd4bf; display: flex; align-items: center; gap: 6px;">
+              <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24" style="color: #2dd4bf;">
+                <path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4M11,16.5L7.5,13L8.91,11.59L11,13.67L15.09,9.59L16.5,11L11,16.5Z"/>
+              </svg>
+              <strong>Verified by App local code using IdP Certs key!</strong>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Links -->
+  <div class="links-footer">
+    <a href="http://localhost:3000" target="_blank" class="footer-link">
+      <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z"/>
+      </svg>
+      <span>Back to SSO Developer Playground</span>
+    </a>
+  </div>
+
+  <footer class="footer" style="padding: 20px; text-align: center; font-size: 12px; color: var(--text-muted); border-top: 1px solid rgba(255,255,255,0.04);">
+    Secure SSO Portal • Built with Node.js and RS256 Cryptography
+  </footer>
+
+  <script>
+    // Detect Port (4001 vs 4002)
+    const port = window.location.port;
+    const isAppA = port === '4001';
+    
+    const root = document.documentElement;
+    const brandName = document.getElementById('brandName');
+    const brandLogo = document.getElementById('brandLogo');
+    const pageTitle = document.querySelector('title');
+
+    // SVGs for Logos
+    const logoAppA = `
+      <svg viewBox="0 0 24 24">
+        <path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4M12,18A6,6 0 0,1 6,12C6,10.14 7.28,8.58 9,8.14V10.23C8.39,10.62 8,11.3 8,12A4,4 0 0,0 12,16A4,4 0 0,0 16,12C16,11.3 15.61,10.62 15,10.23V8.14C16.72,8.58 18,10.14 18,12A6,6 0 0,1 12,18Z"/>
+      </svg>
+    `;
+
+    const logoAppB = `
+      <svg viewBox="0 0 24 24">
+        <path d="M12,3L1,9L12,15L21,9L12,3M19,14.25V16.25C19,16.25 15,19.25 12,19.25C9,19.25 5,16.25 5,16.25V14.25L12,18L19,14.25M12,21A1,1 0 0,0 12,21Z"/>
+      </svg>
+    `;
+
+    // Apply color-scheme dynamically
+    if (isAppA) {
+      root.style.setProperty('--theme-color', '#6366f1');
+      root.style.setProperty('--theme-glow', 'rgba(99, 102, 241, 0.2)');
+      root.style.setProperty('--theme-gradient', 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)');
+      
+      pageTitle.innerText = "App A - Dashboard";
+      brandName.innerText = "App A: Client Portal";
+      brandLogo.innerHTML = logoAppA;
+
+      // Configure cross-app linkage (Point to App B)
+      document.getElementById('crossAppLink').href = "http://localhost:4002/dashboard";
+      document.getElementById('crossAppBtnText').innerText = "Open App B (HR Analytics)";
+      document.getElementById('crossAppDesc').innerText = "Try opening App B in a new tab. Since you are already authenticated with the SSO provider, App B will automatically log you in without asking for credentials!";
+    } else {
+      root.style.setProperty('--theme-color', '#ec4899');
+      root.style.setProperty('--theme-glow', 'rgba(236, 72, 153, 0.2)');
+      root.style.setProperty('--theme-gradient', 'linear-gradient(135deg, #ec4899 0%, #db2777 100%)');
+      
+      pageTitle.innerText = "App B - Dashboard";
+      brandName.innerText = "App B: HR Analytics";
+      brandLogo.innerHTML = logoAppB;
+
+      // Configure cross-app linkage (Point to App A)
+      document.getElementById('crossAppLink').href = "http://localhost:4001/dashboard";
+      document.getElementById('crossAppBtnText').innerText = "Open App A (Client Portal)";
+      document.getElementById('crossAppDesc').innerText = "Go back to App A. Your local session cookies are completely separate, but because the Identity Provider session cookie is active, App A logs you in instantly!";
+    }
+
+    // Fetch and populate session data
+    let currentRawToken = "";
+
+    async function loadSession() {
+      try {
+        const res = await fetch('/api/session');
+        if (!res.ok) {
+          throw new Error('Unauthorized');
+        }
+        const data = await res.json();
+        const profile = data.profile;
+        currentRawToken = data.id_token;
+
+        // Populate User Info
+        document.getElementById('profileName').innerText = profile.name;
+        document.getElementById('profileEmail').innerText = profile.email;
+        document.getElementById('profileSub').innerText = profile.sub;
+        document.getElementById('profileRole').innerText = profile.role;
+        document.getElementById('profileDept').innerText = profile.department;
+        document.getElementById('profileIss').innerText = profile.iss;
+
+        if (profile.avatar) {
+          const navAvatar = document.getElementById('navAvatar');
+          const profileAvatar = document.getElementById('profileAvatar');
+          navAvatar.src = profile.avatar;
+          navAvatar.style.display = 'block';
+          profileAvatar.src = profile.avatar;
+        }
+
+        // Display Raw JWT
+        document.getElementById('rawJwt').innerText = currentRawToken;
+
+        // Break down and display JWT
+        const parts = currentRawToken.split('.');
+        if (parts.length === 3) {
+          // Decode Base64Url
+          const headerDec = base64UrlDecode(parts[0]);
+          const payloadDec = base64UrlDecode(parts[1]);
+
+          document.getElementById('jwtHeader').innerText = JSON.stringify(JSON.parse(headerDec), null, 2);
+          document.getElementById('jwtPayload').innerText = JSON.stringify(JSON.parse(payloadDec), null, 2);
+          
+          // Truncate signature representation for readability
+          document.getElementById('jwtSignature').innerText = parts[2].substring(0, 48) + "..." + parts[2].substring(parts[2].length - 24);
+        }
+      } catch (err) {
+        console.error(err);
+        window.location.href = "/";
+      }
+    }
+
+    // Base64Url Decoder helper
+    function base64UrlDecode(str) {
+      // Add padding if missing
+      let base64 = str.replace(/-/g, '+').replace(/_/g, '/');
+      while (base64.length % 4) {
+        base64 += '=';
+      }
+      return decodeURIComponent(atob(base64).split('').map(function(c) {
+        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+      }).join(''));
+    }
+
+    // Copy Token to clipboard
+    function copyToken() {
+      if (!currentRawToken) return;
+      navigator.clipboard.writeText(currentRawToken).then(() => {
+        const toast = document.getElementById('toast');
+        toast.classList.add('show');
+        setTimeout(() => {
+          toast.classList.remove('show');
+        }, 2500);
+      });
+    }
+
+    // Init
+    loadSession();
+  </script>
+
+</body>
+</html>
